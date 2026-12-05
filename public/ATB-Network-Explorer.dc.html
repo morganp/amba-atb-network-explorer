@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>ATB Network Explorer</title>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 100 100"><rect width="100" height="100" fill="#12161f"></rect><g stroke="#a78bfa" stroke-width="2.6" fill="none"><path d="M28 36h44"></path><path d="M28 50h44"></path><path d="M28 64h44"></path></g><g fill="#4ade80"><circle cx="28" cy="36" r="4"></circle><circle cx="72" cy="50" r="4"></circle><circle cx="28" cy="64" r="4"></circle></g><text x="50" y="88" font-family="monospace" font-size="13" fill="#7dd3fc" text-anchor="middle">ATB</text></svg></template>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: oklch(0.145 0.012 258); }
+  * { -webkit-font-smoothing: antialiased; }
+  a { color: oklch(0.74 0.14 245); text-decoration: none; }
+  a:hover { color: oklch(0.84 0.11 245); }
+  input { font-family: 'JetBrains Mono', monospace; }
+  * { box-sizing: border-box; }
+  ::selection { background: oklch(0.80 0.15 155 / 0.30); }
+  ::-webkit-scrollbar { height: 10px; width: 10px; }
+  ::-webkit-scrollbar-thumb { background: oklch(0.34 0.01 258); border-radius: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  @keyframes flowF { to { stroke-dashoffset: -28; } }
+  @keyframes flowB { to { stroke-dashoffset: 28; } }
+  @keyframes hold { 50% { opacity: .35; } }
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:oklch(0.145 0.012 258);color:oklch(0.93 0.005 258);font-family:'IBM Plex Sans',system-ui,sans-serif">
+
+  <div style="display:flex;align-items:center;gap:28px;padding:16px 34px;border-bottom:1px solid oklch(0.27 0.011 258);position:sticky;top:0;z-index:30;background:oklch(0.13 0.011 258);backdrop-filter:blur(6px)">
+    <div style="min-width:250px">
+      <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.22em;color:oklch(0.52 0.01 258)">ATB</div>
+      <div style="font-size:23px;font-weight:700;letter-spacing:-.01em;margin-top:5px">Network Explorer</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+      <sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="padding:7px 13px;border-radius:6px;border:1px solid {{ c.stroke }};background:{{ c.bg }};font:500 12px/1 'JetBrains Mono',monospace;color:{{ c.fg }}">{{ c.label }}</div>
+          <div style="font:400 12px/1 'JetBrains Mono',monospace;color:oklch(0.42 0.01 258)">{{ c.arrow }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-left:auto;padding-left:26px;border-left:1px solid oklch(0.27 0.011 258);text-align:right">
+      <div style="font:500 12px/1.3 'JetBrains Mono',monospace;color:oklch(0.80 0.15 155)">{{ levelId }} · {{ rev }}</div>
+      <div style="font:400 12px/1.4 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);margin-top:3px">{{ decodeSummary }}</div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:flex-start">
+
+    <div style="width:252px;flex:none;padding:30px 24px 60px;border-right:1px solid oklch(0.27 0.011 258);position:sticky;top:78px">
+      <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:oklch(0.48 0.01 258);margin-bottom:14px">EXPLORE</div>
+      <sc-for list="{{ views }}" as="v" hint-placeholder-count="4">
+        <div onClick="{{ v.pick }}" style="display:flex;align-items:center;gap:11px;padding:11px 13px;margin-bottom:4px;border-radius:7px;background:{{ v.bg }};border-left:2px solid {{ v.bar }};cursor:pointer">
+          <div style="width:7px;height:7px;border-radius:2px;background:{{ v.dot }};flex:none"></div>
+          <div style="font:500 13px/1 'JetBrains Mono',monospace;color:{{ v.fg }}">{{ v.label }}</div>
+        </div>
+      </sc-for>
+      <div style="height:1px;background:oklch(0.24 0.011 258);margin:26px 0 18px"></div>
+      <div style="font:400 12px/1.7 'JetBrains Mono',monospace;color:oklch(0.52 0.01 258)">Blocks follow the CoreSight SoC trace components. Signal names follow the AMBA ATB Protocol Specification.</div>
+      <div style="height:1px;background:oklch(0.24 0.011 258);margin:22px 0 18px"></div>
+      <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:oklch(0.48 0.01 258);margin-bottom:12px">CLOCK</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <div onClick="{{ step }}" style="padding:9px 14px;border-radius:6px;border:1px solid color-mix(in oklch, oklch(0.74 0.14 245) 34%, transparent);background:color-mix(in oklch, oklch(0.74 0.14 245) 14%, oklch(0.19 0.012 258));font:500 12px/1 'JetBrains Mono',monospace;color:oklch(0.80 0.12 245);cursor:pointer">1 CLK</div>
+        <div onClick="{{ toggleRun }}" style="padding:9px 14px;border-radius:6px;border:1px solid {{ runStroke }};background:{{ runBg }};font:500 12px/1 'JetBrains Mono',monospace;color:{{ runFg }};cursor:pointer">{{ runLabel }}</div>
+        <div onClick="{{ reset }}" style="padding:9px 14px;border-radius:6px;border:1px solid oklch(0.26 0.011 258);background:oklch(0.165 0.012 258);font:500 12px/1 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);cursor:pointer">RESET</div>
+      </div>
+      <div style="margin-top:14px;font:400 12px/1.6 'JetBrains Mono',monospace;color:oklch(0.52 0.01 258)">T{{ cycle }} · {{ phase }}</div>
+    </div>
+
+    <div style="flex:1;min-width:0;padding:32px 38px 90px;max-width:1180px">
+
+      <sc-if value="{{ isNetwork }}" hint-placeholder-val="{{ true }}">
+        <div>
+          <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.22em;color:oklch(0.80 0.15 155)">NETWORK</div>
+          <div style="font-size:40px;font-weight:700;letter-spacing:-.022em;margin:16px 0 20px;text-wrap:pretty">{{ levelTitle }}</div>
+          <div style="font-size:17px;line-height:1.65;color:oklch(0.72 0.008 258);max-width:76ch;text-wrap:pretty">{{ levelProse }}</div>
+          <div style="font-size:17px;line-height:1.65;color:oklch(0.72 0.008 258);max-width:76ch;margin-top:16px;text-wrap:pretty">Every block is clickable — <strong style="color:oklch(0.93 0.005 258)">press a source</strong> to choose who transmits, set its ATID, byte count and data below, then press <strong style="color:oklch(0.93 0.005 258)">1 CLK</strong> to advance the model. Each signal is its own wire on its own port: the <span style="color:oklch(0.72 0.15 300);font-weight:700">purple wires</span> run from transmitter to receiver (ATVALID, ATID, ATBYTES, ATDATA), the <span style="color:oklch(0.80 0.15 155);font-weight:700">ATREADY</span> wire runs back, and <span style="color:oklch(0.74 0.14 245);font-weight:700">blue</span> wires carry flush and sync requests on the levels that have them. <span style="color:oklch(0.85 0.15 90);font-weight:700">Amber</span> means a receiver holding ATREADY low while the source keeps ATVALID high. A wire only animates while its own signal is driven, so ATDATA stays dark between beats. Blocks outlined in colour are on the path of the current beat.</div>
+
+          <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:oklch(0.48 0.01 258);margin:34px 0 12px">LEVELS</div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap">
+            <sc-for list="{{ levels }}" as="l" hint-placeholder-count="8">
+              <div onClick="{{ l.pick }}" style="padding:11px 15px;border-radius:7px;border:1px solid {{ l.stroke }};background:{{ l.bg }};cursor:pointer;min-width:112px">
+                <div style="font:500 12px/1 'JetBrains Mono',monospace;color:{{ l.idFg }}">{{ l.id }}</div>
+                <div style="font-size:13px;color:{{ l.fg }};margin-top:6px">{{ l.name }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="margin-top:18px;padding:20px 24px;border-left:2px solid oklch(0.80 0.15 155);background:oklch(0.155 0.012 258);border-radius:0 12px 12px 0;display:flex;gap:26px;align-items:flex-start">
+            <div style="font:500 12px/1.5 'JetBrains Mono',monospace;color:oklch(0.80 0.15 155);flex:none;width:150px">{{ levelId }} · {{ levelName }}</div>
+            <div style="font-size:16px;line-height:1.6;color:oklch(0.72 0.008 258);text-wrap:pretty">{{ levelNote }}</div>
+          </div>
+
+          <div style="margin-top:34px;overflow-x:auto;overflow-y:hidden;padding:6px 6px 10px;margin-left:-6px">
+          <div style="position:relative;height:{{ canvasH }}px;width:1000px">
+            <svg width="1000" height="{{ canvasH }}" style="position:absolute;left:0;top:0;overflow:visible">
+              <sc-for list="{{ edges }}" as="e" hint-placeholder-count="6">
+                <path d="{{ e.d }}" fill="none" stroke="{{ e.stroke }}" stroke-width="{{ e.w }}" stroke-dasharray="{{ e.dash }}" style="animation:{{ e.anim }}"></path>
+              </sc-for>
+              <sc-for list="{{ dots }}" as="k" hint-placeholder-count="4">
+                <circle cx="{{ k.x }}" cy="{{ k.y }}" r="{{ k.r }}" fill="{{ k.fill }}"></circle>
+              </sc-for>
+              <sc-for list="{{ pins }}" as="p" hint-placeholder-count="8">
+                <rect x="{{ p.x }}" y="{{ p.y }}" width="{{ p.w }}" height="{{ p.h }}" rx="1" fill="{{ p.fill }}"></rect>
+              </sc-for>
+            </svg>
+            <sc-for list="{{ edgeLabels }}" as="t" hint-placeholder-count="4">
+              <div style="position:absolute;left:{{ t.x }}px;top:{{ t.y }}px;font:400 9px/1 'JetBrains Mono',monospace;color:{{ t.fg }};background:oklch(0.145 0.012 258);padding:2px 4px">{{ t.label }}</div>
+            </sc-for>
+            <sc-for list="{{ nodes }}" as="n" hint-placeholder-count="5">
+              <div onClick="{{ n.pick }}" style="position:absolute;left:{{ n.x }}px;top:{{ n.y }}px;width:176px;height:{{ n.h }}px;box-sizing:border-box;padding:0 12px;border-radius:10px;background:oklch(0.175 0.012 258);border:1px solid {{ n.stroke }};box-shadow:{{ n.glow }};cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:4px">
+                <div style="font:500 13px/1.1 'JetBrains Mono',monospace;letter-spacing:.03em;color:{{ n.fg }}">{{ n.label }}</div>
+                <div style="font:400 10px/1.2 'JetBrains Mono',monospace;color:oklch(0.55 0.01 258)">{{ n.sub }}</div>
+                <div style="font:400 10px/1.2 'JetBrains Mono',monospace;color:{{ n.rangeFg }}">{{ n.range }}</div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ packet }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;left:{{ packetX }}px;top:{{ packetY }}px;padding:5px 9px;border-radius:5px;background:{{ packetBg }};border:1px solid {{ packetStroke }};font:500 11px/1 'JetBrains Mono',monospace;color:{{ packetFg }};white-space:nowrap">{{ packet }}</div>
+            </sc-if>
+          </div>
+          </div>
+          <sc-if value="{{ detail }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;gap:26px;margin-top:14px;font:400 11px/1.7 'JetBrains Mono',monospace;color:oklch(0.52 0.01 258);max-width:900px;text-wrap:pretty">
+              <div>{{ detailText }}</div>
+            </div>
+          </sc-if>
+
+          <div style="display:flex;gap:20px;margin-top:34px;align-items:flex-start;flex-wrap:wrap">
+            <div style="width:392px;flex:none;padding:22px;border:1px solid oklch(0.26 0.011 258);border-radius:12px;background:oklch(0.155 0.012 258)">
+              <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:oklch(0.48 0.01 258);margin-bottom:18px">TRANSFER</div>
+              <div style="font:400 11px/1 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);margin-bottom:7px">ATID <span style="color:oklch(0.48 0.01 258)">{{ idHint }}</span></div>
+              <input value="{{ idText }}" onChange="{{ onId }}" spellcheck="false" style="width:100%;box-sizing:border-box;padding:11px 13px;border-radius:6px;border:1px solid oklch(0.29 0.011 258);background:oklch(0.19 0.012 258);font-size:15px;letter-spacing:.05em;outline:none;color:oklch(0.72 0.15 300)" />
+              <div style="font:400 11px/1 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);margin:16px 0 8px">ATBYTES <span style="color:oklch(0.48 0.01 258)">{{ bytesHint }}</span></div>
+              <div style="display:flex;gap:7px">
+                <sc-for list="{{ bytesOpts }}" as="b" hint-placeholder-count="4">
+                  <div onClick="{{ b.pick }}" style="flex:1;text-align:center;padding:10px 0;border-radius:6px;border:1px solid {{ b.stroke }};background:{{ b.bg }};font:500 12px/1 'JetBrains Mono',monospace;color:{{ b.fg }};cursor:pointer">{{ b.label }}</div>
+                </sc-for>
+              </div>
+              <div style="font:400 11px/1 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);margin:16px 0 7px">ATDATA</div>
+              <input value="{{ dataText }}" onChange="{{ onData }}" spellcheck="false" style="width:100%;box-sizing:border-box;padding:11px 13px;border-radius:6px;border:1px solid oklch(0.29 0.011 258);background:oklch(0.19 0.012 258);font-size:15px;letter-spacing:.05em;outline:none;color:{{ dataFg }}" />
+              <sc-if value="{{ showModes }}" hint-placeholder-val="{{ false }}">
+                <div>
+                  <div style="font:400 11px/1 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);margin:16px 0 8px">MODE</div>
+                  <div style="display:flex;gap:7px">
+                    <sc-for list="{{ modeOpts }}" as="m" hint-placeholder-count="3">
+                      <div onClick="{{ m.pick }}" style="flex:1;text-align:center;padding:10px 0;border-radius:6px;border:1px solid {{ m.stroke }};background:{{ m.bg }};font:500 12px/1 'JetBrains Mono',monospace;color:{{ m.fg }};cursor:pointer">{{ m.label }}</div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ hasOpts }}" hint-placeholder-val="{{ false }}">
+                <div>
+                  <div style="font:400 11px/1 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);margin:18px 0 8px">OPTIONS</div>
+                  <div style="display:flex;gap:7px">
+                    <sc-for list="{{ opts }}" as="p" hint-placeholder-count="2">
+                      <div onClick="{{ p.toggle }}" style="flex:1;padding:10px 8px;border-radius:6px;border:1px solid {{ p.stroke }};background:{{ p.bg }};cursor:pointer">
+                        <div style="font:500 11px/1 'JetBrains Mono',monospace;color:{{ p.fg }}">{{ p.bit }}</div>
+                        <div style="font:400 10px/1.2 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);margin-top:5px">{{ p.label }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <div style="margin-top:20px;padding-top:18px;border-top:1px solid oklch(0.26 0.011 258)">
+                <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:oklch(0.48 0.01 258);margin-bottom:10px">DECODE</div>
+                <div style="font:400 12px/1.75 'JetBrains Mono',monospace;color:{{ decodeFg }};text-wrap:pretty">{{ decodeText }}</div>
+              </div>
+            </div>
+
+            <div style="flex:1;min-width:340px;padding:22px;border:1px solid oklch(0.26 0.011 258);border-radius:12px;background:oklch(0.155 0.012 258)">
+              <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:6px">
+                <div style="font:500 15px/1 'JetBrains Mono',monospace;color:oklch(0.93 0.005 258)">{{ selLabel }}</div>
+                <div style="font:400 11px/1 'JetBrains Mono',monospace;color:oklch(0.55 0.01 258)">{{ selSub }}</div>
+              </div>
+              <div style="font-size:14px;line-height:1.6;color:oklch(0.66 0.008 258);margin-bottom:18px;text-wrap:pretty">{{ selNote }}</div>
+              <sc-if value="{{ hasKnobs }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-bottom:22px">
+                  <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:oklch(0.48 0.01 258);margin-bottom:10px">{{ knobTitle }}</div>
+                  <div style="display:flex;gap:7px;flex-wrap:wrap">
+                    <sc-for list="{{ knobs }}" as="k" hint-placeholder-count="4">
+                      <div onClick="{{ k.toggle }}" style="min-width:130px;padding:10px 12px;border-radius:6px;border:1px solid {{ k.stroke }};background:{{ k.bg }};cursor:pointer">
+                        <div style="font:500 11px/1 'JetBrains Mono',monospace;color:{{ k.fg }}">{{ k.label }}</div>
+                        <div style="font:400 10px/1.3 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);margin-top:5px">{{ k.sub }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ hasRegs }}" hint-placeholder-val="{{ true }}">
+                <div>
+                  <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.16em;color:oklch(0.48 0.01 258);margin-bottom:10px">REGISTERS · illustrative values</div>
+                  <sc-for list="{{ regs }}" as="r" hint-placeholder-count="4">
+                    <div style="display:flex;align-items:center;gap:14px;padding:9px 11px;border-radius:6px;background:{{ r.bg }};border:1px solid {{ r.stroke }};margin-bottom:5px">
+                      <div style="font:400 11px/1 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);width:96px;flex:none">{{ r.addr }}</div>
+                      <div style="font:500 12px/1 'JetBrains Mono',monospace;color:oklch(0.72 0.008 258);flex:1">{{ r.name }}</div>
+                      <div style="font:400 12px/1 'JetBrains Mono',monospace;color:{{ r.valFg }}">{{ r.val }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+
+          <sc-if value="{{ showWave }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:34px">
+              <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:oklch(0.48 0.01 258);margin-bottom:14px">WAVEFORM · {{ rev }}</div>
+              <div style="border:1px solid oklch(0.26 0.011 258);border-radius:12px;background:oklch(0.155 0.012 258);padding:18px 0 14px;overflow-x:auto">
+                <div style="display:flex;padding:0 18px 10px">
+                  <div style="width:118px;flex:none"></div>
+                  <sc-for list="{{ cycleHeads }}" as="h" hint-placeholder-count="8">
+                    <div style="width:64px;flex:none;font:400 10px/1 'JetBrains Mono',monospace;color:{{ h.fg }}">{{ h.label }}</div>
+                  </sc-for>
+                </div>
+                <sc-for list="{{ waveRows }}" as="row" hint-placeholder-count="7">
+                  <div style="display:flex;align-items:center;padding:0 18px;height:34px">
+                    <div style="width:118px;flex:none;font:400 11px/1 'JetBrains Mono',monospace;color:{{ row.fg }};white-space:nowrap;overflow:hidden">{{ row.name }}</div>
+                    <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="8">
+                      <div style="width:64px;flex:none;height:26px;position:relative">
+                        <sc-if value="{{ c.isClk }}" hint-placeholder-val="{{ false }}">
+                          <div>
+                            <div style="position:absolute;left:0;width:50%;top:2px;border-top:1.5px solid oklch(0.42 0.01 258)"></div>
+                            <div style="position:absolute;left:50%;width:50%;top:22px;border-top:1.5px solid oklch(0.42 0.01 258)"></div>
+                            <div style="position:absolute;left:50%;top:2px;height:20px;border-left:1.5px solid oklch(0.42 0.01 258)"></div>
+                            <div style="position:absolute;left:0;top:2px;height:20px;border-left:1.5px solid oklch(0.42 0.01 258)"></div>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ c.isBit }}" hint-placeholder-val="{{ false }}">
+                          <div>
+                            <div style="position:absolute;left:0;right:0;top:{{ c.top }}px;border-top:1.5px solid {{ c.col }}"></div>
+                            <sc-if value="{{ c.edge }}" hint-placeholder-val="{{ false }}">
+                              <div style="position:absolute;left:0;top:2px;height:20px;border-left:1.5px solid {{ c.col }}"></div>
+                            </sc-if>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ c.isBus }}" hint-placeholder-val="{{ false }}">
+                          <div>
+                            <div style="position:absolute;left:0;width:64px;top:3px;height:19px;background:{{ c.col }};clip-path:{{ c.clipOuter }}"></div>
+                            <div style="position:absolute;left:0;width:64px;top:3px;height:19px;background:{{ c.bg }};clip-path:{{ c.clipInner }}"></div>
+                            <div style="position:absolute;left:0;width:64px;top:3px;height:19px;display:flex;align-items:center;padding-left:9px;box-sizing:border-box;font:400 9px/1 'JetBrains Mono',monospace;letter-spacing:.04em;color:{{ c.fg }};white-space:nowrap">{{ c.text }}</div>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{ c.isX }}" hint-placeholder-val="{{ false }}">
+                          <div style="position:absolute;left:0;right:0;top:12px;border-top:1.5px dashed oklch(0.36 0.01 258)"></div>
+                        </sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <div style="margin-top:34px">
+            <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:oklch(0.48 0.01 258);margin-bottom:14px">TRACE</div>
+            <div style="border:1px solid oklch(0.26 0.011 258);border-radius:12px;background:oklch(0.155 0.012 258);overflow:hidden">
+              <sc-for list="{{ trace }}" as="t" hint-placeholder-count="4">
+                <div style="display:flex;align-items:flex-start;gap:16px;padding:12px 20px;border-top:1px solid oklch(0.22 0.01 258)">
+                  <div style="font:400 11px/1.5 'JetBrains Mono',monospace;color:oklch(0.52 0.01 258);width:34px;flex:none">T{{ t.cyc }}</div>
+                  <div style="font:500 11px/1.5 'JetBrains Mono',monospace;color:{{ t.stFg }};width:92px;flex:none">{{ t.state }}</div>
+                  <div style="font:400 12px/1.5 'JetBrains Mono',monospace;color:oklch(0.66 0.008 258);flex:1;text-wrap:pretty">{{ t.text }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isRef }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.22em;color:oklch(0.72 0.15 300)">REFERENCE</div>
+          <div style="font-size:40px;font-weight:700;letter-spacing:-.022em;margin:16px 0 20px">{{ refTitle }}</div>
+          <div style="font-size:17px;line-height:1.65;color:oklch(0.72 0.008 258);max-width:76ch;text-wrap:pretty">{{ refProse }}</div>
+          <div style="margin-top:30px;border:1px solid oklch(0.26 0.011 258);border-radius:12px;background:oklch(0.155 0.012 258);overflow:hidden;max-width:900px">
+            <sc-for list="{{ refRows }}" as="r" hint-placeholder-count="8">
+              <div style="display:flex;align-items:flex-start;gap:18px;padding:14px 22px;border-top:1px solid oklch(0.22 0.01 258)">
+                <div style="font:500 12px/1.5 'JetBrains Mono',monospace;color:{{ r.aFg }};width:170px;flex:none">{{ r.a }}</div>
+                <div style="font:400 11px/1.6 'JetBrains Mono',monospace;color:oklch(0.58 0.01 258);width:96px;flex:none">{{ r.b }}</div>
+                <div style="font-size:14px;line-height:1.6;color:oklch(0.66 0.008 258);flex:1;text-wrap:pretty">{{ r.c }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startLevel&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;L1&quot;,&quot;L2&quot;,&quot;L3&quot;,&quot;L4&quot;,&quot;L5&quot;,&quot;L6&quot;,&quot;L7&quot;,&quot;L8&quot;],&quot;default&quot;:&quot;L2&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Model&quot;},&quot;showWaveform&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Model&quot;},&quot;clockMs&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:140,&quot;max&quot;:1200,&quot;step&quot;:20,&quot;default&quot;:520,&quot;unit&quot;:&quot;ms&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Model&quot;},&quot;waveCycles&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;min&quot;:6,&quot;max&quot;:20,&quot;default&quot;:12,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Model&quot;}}">
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = this.initState(this.props.startLevel || 'L2');
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  initState(lv) {
+    const L = this.LEVELS.find(l => l.id === lv) || this.LEVELS[1];
+    const ids = [].concat.apply([], L.cols);
+    const src = ids.find(i => this.ND[i].src);
+    return { level: L.id, view: 'net', id: this.hex(this.ND[src].defId, 2), bytes: 4, data: '0x44332211',
+      mode: 'trace', src, sel: null, contend: false, buf: 3,
+      cfg: { ens: [1, 1, 1, 1, 1, 1, 1, 1], hold: 0, pri: [0, 0, 0, 0, 0, 0, 0, 0], filt: [0, 0] },
+      ph: 'IDLE', cyc: 0, wl: 0, job: null, stuck: 0, trace: [], running: false, mem: {} };
+  }
+
+  /* ---------- static model ---------- */
+  get LEVELS() {
+    return [
+      { id: 'L1', name: 'Source and sink', rev: 'ATBv1.0', title: 'Two blocks, five wires',
+        prose: 'One trace source, one trace sink, nothing in between. The source drives ATVALID with up to four bytes on ATDATA, tagged with a 7-bit ATID and a byte count on ATBYTES. The sink answers with ATREADY. When both are high on the same ATCLK edge the beat is transferred. There is no address and no response phase, so a beat costs one cycle if the sink is ready. Everything later on this page is this picture with more of it.',
+        note: 'ATBYTES carries the number of valid bytes minus one, so a beat can never carry zero bytes. Byte 0 is ATDATA[7:0]; the lanes above the count are don’t-care. This sink is modelled as always ready, so every beat completes in the cycle it is offered.',
+        cols: [['etm'], ['etf']], links: [['etm', 'etf']] },
+      { id: 'L2', name: 'Backpressure', rev: 'ATBv1.0', title: 'ATREADY is the whole of flow control',
+        prose: 'Swap the sink for TMC_ETR, which writes trace out to system memory over AXI and cannot always keep up. While ATREADY is low the source must keep ATVALID high and hold ATID, ATBYTES and ATDATA exactly as they were until the sink takes the beat. Here ETR holds the source off for two cycles, so the same beat now takes three.',
+        note: 'An offered beat cannot be withdrawn and the protocol has no buffering of its own. Any elasticity lives in the source, which is why trace sources carry FIFOs and have to record a loss if a stall lasts long enough to fill them. ATREADY is ignored while ATVALID is low.',
+        cols: [['etm'], ['etr']], links: [['etm', 'etr']] },
+      { id: 'L3', name: 'Funnel', rev: 'ATBv1.0', title: 'Many sources, one stream',
+        prose: 'A funnel merges several ATB inputs into one output. Every input is its own point-to-point link with its own ATREADY. The funnel grants one source at a time and passes its ATID through untouched, so whatever sits downstream can still tell the streams apart. CTRLREG enables each port, PRIORITYCTRLREG ranks them, and a minimum hold time keeps a granted source for several beats to avoid wasteful switching. Switch on CONTEND to make the other sources valid too, then try disabling a port.',
+        note: 'A disabled input (ENS = 0) is excluded from arbitration and never receives ATREADY, so its source just stalls. This model gives the lower priority value the win and sends a tie to the rival first; check the TRM for your funnel’s exact polarity. Hold time is the register value plus one transactions.',
+        cols: [['etm', 'stm', 'ela'], ['funnel'], ['etf']], links: [['etm', 'funnel'], ['stm', 'funnel'], ['ela', 'funnel'], ['funnel', 'etf']], contend: true },
+      { id: 'L4', name: 'Replicator', rev: 'ATBv1.0', title: 'One stream, two sinks, filtered by ID',
+        prose: 'A replicator copies one ATB input to two outputs. The source sees ATREADY only once every output that wants the beat has accepted it, so the slower sink sets the pace. IDFILTER0 and IDFILTER1 decide, per output, which ATIDs are passed: each bit covers a block of sixteen IDs, and a filtered block is discarded on that port. Here the ETR path is slower than the TPIU path.',
+        note: 'Filtering on ID is how one physical stream is split into per-sink sessions, for example CPU trace to memory and STM trace to the off-chip port, without touching the sources. If every port filters an ID, nothing forwards it.',
+        cols: [['etm'], ['rep'], ['etr', 'tpiu']], links: [['etm', 'rep'], ['rep', 'etr'], ['rep', 'tpiu']] },
+      { id: 'L5', name: 'Clock bridge', rev: 'ATBv1.0', title: 'ATB crosses clock domains',
+        prose: 'Trace sources often sit in a different clock domain from the sink, so an asynchronous bridge goes in the middle: ATB on both sides, each side with its own ATCLK and ATRESETn. It is invisible to the protocol, because the signals are identical either side, but the synchronisers cost latency. Here that is two extra cycles before ATREADY comes back.',
+        note: 'Handshake signals cross the domain, so a stall on the far side reaches the source only after the synchroniser delay. That is why bridged links want deeper source FIFOs. A synchronous bridge exists for equal clocks and simply registers the signals.',
+        cols: [['etm'], ['abr'], ['etf']], links: [['etm', 'abr'], ['abr', 'etf']] },
+      { id: 'L6', name: 'Flush', rev: 'ATBv1.0', title: 'AFVALID asks the source to empty out',
+        prose: 'A sink that is about to stop capturing needs everything the source has already seen to arrive first. It asserts AFVALID. The source must push any trace it is holding out immediately, then raise AFREADY one cycle after the last beat. AFVALID stays high until AFREADY and drops the cycle after. Set the source FIFO level, choose FLUSH and run it.',
+        note: 'A flush cannot be cancelled once started. Trace generated in the same cycle AFVALID is asserted still counts as buffered, so it goes out ahead of AFREADY. Each beat in the drain still obeys ATREADY, so a slow sink stretches the flush.',
+        cols: [['etm'], ['etr']], links: [['etm', 'etr']], flush: true },
+      { id: 'L7', name: 'Sync and trigger', rev: 'ATBv1.1', title: 'SYNCREQ and the trigger ID',
+        prose: 'ATBv1.1 adds two things. SYNCREQ is a one-cycle pulse from the sink asking sources for synchronisation information, which a decoder needs when capture starts mid-stream. And ATID 0x7D becomes legal: a beat tagged with it signals a trace trigger rather than carrying trace. Choose SYNCREQ, or set the ATID to 0x7D and send a TRACE beat.',
+        note: 'A source must try to output sync information once per request, but may delay it or ignore a request that arrives before the last one was served. SYNCREQ is independent of the other handshakes, so a source has to answer a pulse at any time. Go back to a normal ID before sending ordinary trace.',
+        cols: [['etm'], ['etf']], links: [['etm', 'etf']], flush: true, sync: true },
+      { id: 'L8', name: 'Full path', rev: 'ATBv1.1', title: 'ELA, ETM and STM to memory and pins',
+        prose: 'The whole picture. ETM_0, STM_0 and ELA_0 each have their own ATID and their own link into a funnel; a replicator then fans the merged stream out to TMC_ETR (system memory over AXI) and TPIU (off-chip). Pick a source, an ID and a byte count and watch the beat collect arbitration, ID filtering and sink back-pressure along the way. Filter an ID block on one port and it vanishes from just that sink.',
+        note: 'The ATID is the only thing that travels end to end: funnels preserve it, replicators filter on it, and the sink or its decoder uses it to sort the merged stream back into per-source traces. IDs must be unique per source across the system, which is an integration job rather than a protocol feature.',
+        cols: [['etm', 'stm', 'ela'], ['funnel'], ['rep'], ['etr', 'tpiu']], links: [['etm', 'funnel'], ['stm', 'funnel'], ['ela', 'funnel'], ['funnel', 'rep'], ['rep', 'etr'], ['rep', 'tpiu']], contend: true }
+    ];
+  }
+  get ND() {
+    return {
+      etm: { label: 'ETM_0', sub: 'CPU instruction trace', range: 'ATID 0x10', src: true, defId: 0x10, note: 'Embedded Trace Macrocell. It compresses the processor’s instruction trace into packets and offers them over ATB a few bytes at a time. While ATREADY is low its internal FIFO fills; if the FIFO overflows the loss has to be recorded in the stream.' },
+      stm: { label: 'STM_0', sub: 'System Trace Macrocell', range: 'ATID 0x20', src: true, defId: 0x20, note: 'System Trace Macrocell. Software and hardware event messages from stimulus ports, timestamped and delivered over ATB under their own ATID.' },
+      ela: { label: 'ELA_0', sub: 'Embedded Logic Analyzer', range: 'ATID 0x30', src: true, defId: 0x30, note: 'Embedded Logic Analyzer. It captures groups of internal RTL signals around a programmable trigger and streams the samples out as ATB trace under its own ATID.' },
+      funnel: { label: 'ATB_FUNNEL', sub: 'N inputs, one output', base: 0x80004000, role: 'fanin', note: 'ATB funnel. Merges its inputs into one output, one source at a time. CTRLREG enables ports and sets the minimum hold time; PRIORITYCTRLREG ranks them. ATID passes straight through, and each input keeps its own ATREADY.' },
+      rep: { label: 'ATB_REPLICATOR', sub: 'one input, two outputs', base: 0x80005000, role: 'fanout', note: 'ATB replicator. One input, two outputs. The input is ready only when every output that wants the beat is. IDFILTER0 and IDFILTER1 discard whole blocks of sixteen IDs per output.' },
+      abr: { label: 'ATB_ABRIDGE', sub: 'asynchronous bridge', range: 'ATCLK ⇄ ATCLK', note: 'Asynchronous ATB bridge. The same signals on both sides, separate ATCLK and ATRESETn domains, synchronisers in between. It adds latency and changes nothing else.' },
+      etf: { label: 'TMC_ETF', sub: 'trace FIFO on SRAM', base: 0x80001000, waits: 0, rwp: true, note: 'Trace Memory Controller used as a buffer on internal SRAM. Modelled as always ready, so every beat completes immediately. RWP advances by the bytes accepted. Register values are illustrative.' },
+      etr: { label: 'TMC_ETR', sub: 'trace to system memory', base: 0x80002000, waits: 2, rwp: true, note: 'Trace Memory Controller used as a router: trace is written to a buffer in system memory over AXI. AXI back-pressure appears as ATREADY low, modelled here as two wait cycles. Register values are illustrative.' },
+      tpiu: { label: 'TPIU', sub: 'off-chip trace port', base: 0x80003000, waits: 1, note: 'Trace Port Interface Unit. It formats trace into 16-byte frames that carry ID information and sends it off-chip over a trace port or serial wire. One wait cycle in this model.' }
+    };
+  }
+  get VIEWS() { return [['net', 'Network & trace', 'oklch(0.80 0.15 155)'], ['sig', 'ATB signals', 'oklch(0.74 0.14 245)'], ['map', 'Trace ID map', 'oklch(0.72 0.15 300)'], ['rules', 'Rules & mapping', 'oklch(0.85 0.15 90)']]; }
+
+  /* ---------- helpers ---------- */
+  hex(n, d) { return '0x' + (n >>> 0).toString(16).toUpperCase().padStart(d || 8, '0'); }
+  parseHex(s) { const v = parseInt(String(s).trim().replace(/^0x/i, '').replace(/_/g, ''), 16); return isNaN(v) ? 0 : v >>> 0; }
+  get lvl() { return this.LEVELS.find(l => l.id === this.state.level) || this.LEVELS[1]; }
+  get ids() { const o = []; this.lvl.cols.forEach(c => c.forEach(i => o.push(i))); return o; }
+  get rev() { return this.lvl.rev; }
+  laneText(data, nb) { const o = []; for (let i = 0; i < nb; i++) o.push(((data >>> (8 * i)) & 0xFF).toString(16).toUpperCase().padStart(2, '0')); return o.join(' '); }
+  laneMask(data, nb) { let o = ''; for (let i = 3; i >= 0; i--) o += i < nb ? ((data >>> (8 * i)) & 0xFF).toString(16).toUpperCase().padStart(2, '0') : 'xx'; return o; }
+  regsOf(id) {
+    const c = this.state.cfg, m = this.state.mem, n = this.ids.filter(i => this.ND[i].src).length;
+    if (id === 'funnel') { let en = 0, pr = 0; for (let i = 0; i < n; i++) { en |= (c.ens[i] ? 1 : 0) << i; pr |= (c.pri[i] & 7) << (3 * i); } return [[0x0, 'CTRLREG', en | (c.hold << 8)], [0x4, 'PRIORITYCTRLREG', pr]]; }
+    if (id === 'rep') return [[0x0, 'IDFILTER0', c.filt[0]], [0x4, 'IDFILTER1', c.filt[1]]];
+    if (id === 'etf') return [[0x004, 'RSZ', 0x800], [0x018, 'RWP', m['etf:rwp'] || 0, 1], [0x020, 'CTL', 1], [0x028, 'MODE', 0]];
+    if (id === 'etr') return [[0x004, 'RSZ', 0x10000], [0x018, 'RWP', 0x80100000 + (m['etr:rwp'] || 0), 1], [0x020, 'CTL', 1], [0x118, 'DBALO', 0x80100000]];
+    if (id === 'tpiu') return [[0x004, 'CSPSR', 0x8], [0x0F0, 'SPPR', 0x1]];
+    return [];
+  }
+
+  /* ---------- decode: who sends, what they pass through, who receives ---------- */
+  decode() {
+    const L = this.lvl, ND = this.ND, s = this.state, ids = this.ids, c = s.cfg;
+    const has = i => ids.indexOf(i) >= 0;
+    const srcs = ids.filter(i => ND[i].src);
+    const src = srcs.indexOf(s.src) >= 0 ? s.src : srcs[0];
+    const chain = [src], id = this.parseHex(s.id), v11 = L.rev === 'ATBv1.1', hx = this.hex(id, 2), si = srcs.indexOf(src);
+    const trig = id === 0x7D && v11;
+    let bad = null;
+    if (id > 0x7F) bad = 'ATID is 7 bits wide, so ' + hx + ' cannot be driven. Legal trace IDs are 0x01 to 0x6F.';
+    else if (id === 0) bad = 'ATID 0x00 is reserved. A source never drives ATVALID with it.';
+    else if (id === 0x7D && !v11) bad = 'ATID 0x7D is only legal from ATBv1.1, where it signals a trace trigger. At ATBv1.0 it is reserved, so no beat is driven.';
+    else if (id >= 0x70 && id !== 0x7D) bad = 'ATID ' + hx + ' is in the reserved range 0x70 to 0x7F (0x7D is the one exception, from ATBv1.1). Legal trace IDs are 0x01 to 0x6F.';
+    if (bad) return { chain, src, sinks: [], dead: true, why: bad, waits: 0 };
+    const notes = [];
+    let arb = 0, bridge = 0, sinks = L.cols[L.cols.length - 1].slice();
+    if (has('funnel')) {
+      chain.push('funnel');
+      if (!c.ens[si]) return { chain, src, sinks: [], stuck: true, waits: 0, stallBy: 'ATB_FUNNEL',
+        why: 'Funnel port ' + si + ' is disabled (ENS[' + si + '] = 0). A disabled port is excluded from priority selection, so the funnel never raises ATREADY to ' + ND[src].label + '. ATVALID stays high and the source stalls for as long as the port stays off.' };
+      if (s.contend) {
+        const rivals = srcs.map((o, j) => j).filter(j => j !== si && c.ens[j]);
+        if (rivals.length) {
+          const best = Math.min.apply(null, rivals.map(j => c.pri[j]));
+          if (best <= c.pri[si]) { arb = c.hold + 1; notes.push('Another enabled source also has ATVALID high and is granted first, so ' + ND[src].label + ' waits ' + arb + ' cycle' + (arb > 1 ? 's' : '') + ' (hold time ' + (c.hold + 1) + ').'); }
+          else notes.push(ND[src].label + ' outranks the other sources, so it is granted first.');
+        }
+      }
+    }
+    if (has('rep')) {
+      chain.push('rep');
+      const grp = (id >> 4) & 7, lo = this.hex(grp << 4, 2), hi = this.hex((grp << 4) + 15, 2);
+      sinks = sinks.filter((o, i) => !((c.filt[i] >> grp) & 1));
+      const dropped = L.cols[L.cols.length - 1].filter(o => sinks.indexOf(o) < 0);
+      if (!sinks.length) return { chain, src, sinks: [], dropped: true, waits: arb,
+        why: 'IDs ' + lo + ' to ' + hi + ' are filtered on both replicator ports, so no output forwards ATID ' + hx + '. The beat is taken from ' + ND[src].label + ' and goes nowhere.' };
+      notes.push('Replicator passes IDs ' + lo + ' to ' + hi + ' to ' + sinks.map(k => ND[k].label).join(' + ') + (dropped.length ? ' and filters them on ' + dropped.map(k => ND[k].label).join(' + ') : '') + '.');
+    }
+    if (has('abr')) { chain.push('abr'); bridge = 2; notes.push('The asynchronous bridge adds 2 cycles of synchroniser latency.'); }
+    const sw = Math.max.apply(null, sinks.map(k => ND[k].waits || 0));
+    const waits = arb + bridge + sw;
+    const parts = [[arb, 'ATB_FUNNEL arbitration'], [bridge, 'the clock-domain bridge'], [sw, sinks.filter(k => (ND[k].waits || 0) === sw).map(k => ND[k].label).join(' / ')]];
+    parts.sort((a, b) => b[0] - a[0]);
+    const route = [ND[src].label].concat(chain.slice(1).map(k => ND[k].label)).concat([sinks.map(k => ND[k].label).join(' + ')]).join(' → ');
+    return { chain, src, sinks, waits, trig, stallBy: parts[0][1],
+      why: 'ATID ' + hx + (trig ? ' (trace trigger)' : '') + ' · ' + route + ' · ' + s.bytes + ' byte' + (s.bytes > 1 ? 's' : '') + (notes.length ? '. ' + notes.join(' ') : '') };
+  }
+
+  /* ---------- clock ---------- */
+  step() {
+    const s = this.state, d = this.decode(), ND = this.ND, cyc = s.cyc + 1;
+    const id = this.parseHex(s.id), data = this.parseHex(s.data), nb = s.bytes, hx = this.hex(id, 2);
+    const push = r => s.trace.concat([r]).slice(-40);
+    const mk = o => Object.assign({ cyc, id, data, nb, av: 0, ar: 0, afv: 0, afr: 0, sreq: 0, stall: 0, bad: 0 }, o);
+    const commit = (rec, patch) => this.setState(Object.assign({ cyc, trace: push(rec) }, patch));
+    const srcL = ND[d.src].label;
+    if (d.dead) { commit(mk({ state: 'NO ATVALID', bad: 1, text: d.why }), { ph: 'IDLE', job: null, stuck: 0 }); return; }
+    let ph = s.ph, job = s.job;
+    if (ph === 'IDLE' || ph === 'DONE') {
+      job = { mode: s.mode, pk: s.mode === 'flush' ? s.buf : 1 };
+      if (job.mode === 'sync') {
+        commit(mk({ state: 'SYNCREQ', sreq: 1, text: 'SYNCREQ pulses high for one cycle. ' + ND[d.sinks[0] || d.chain[d.chain.length - 1]].label + ' is asking ' + srcL + ' for synchronisation information.' }), { ph: 'SYNCP', job, stuck: 0 });
+        return;
+      }
+      ph = 'START';
+    }
+    if (ph === 'SYNCP') ph = 'START';
+    const fl = job.mode === 'flush';
+    if (ph === 'RET') { commit(mk({ state: 'IDLE', text: 'ATVALID dropped. ' + srcL + ' has nothing more to offer.' }), { ph: 'DONE', job: null, stuck: 0 }); return; }
+    if (ph === 'AFR') { commit(mk({ state: 'AFREADY', afv: 1, afr: 1, text: 'AFREADY goes high one cycle after the last buffered beat left. ' + srcL + ' tells the sink that everything it had is now downstream.' }), { ph: 'AFEND', job }); return; }
+    if (ph === 'AFEND') { commit(mk({ state: 'IDLE', text: 'AFVALID and AFREADY both low again. Flush complete, and ' + srcL + '’s FIFO is empty.' }), { ph: 'DONE', job: null, buf: 0 }); return; }
+    if ((ph === 'START' || ph === 'NEXT') && job.pk <= 0) {
+      commit(mk({ state: 'FLUSH', afv: 1, text: 'AFVALID high. ' + srcL + ' has nothing buffered, so there is no trace to push out ahead of AFREADY.' }), { ph: 'AFR', job });
+      return;
+    }
+    let wl = s.wl, stuck = s.stuck, ready;
+    if (ph === 'PKT') { if (!d.stuck) wl -= 1; ready = !d.stuck && wl <= 0; }
+    else { wl = d.waits; ready = !d.stuck && wl === 0; }
+    if (d.stuck) stuck += 1;
+    const lanes = this.laneText(data, nb), who = d.stallBy;
+    const lead = fl && ph === 'START' ? 'AFVALID asserted: ' + srcL + ' must push its buffer out now. ' : '';
+    if (!ready) {
+      const k = d.waits - wl + 1;
+      commit(mk({ state: 'STALL', av: 1, afv: fl ? 1 : 0, stall: 1,
+        text: lead + (d.stuck ? 'ATVALID high, ATREADY low, and it is not coming. ' + d.why
+          : 'ATVALID high, ATREADY low (wait cycle ' + k + ' of ' + d.waits + ', held by ' + who + '). ' + srcL + ' keeps ATID ' + hx + ', ATBYTES and ATDATA unchanged.') }),
+        { ph: 'PKT', wl: Math.max(wl, 0), job, stuck });
+      return;
+    }
+    const mem = Object.assign({}, s.mem);
+    if (!d.trig) d.sinks.forEach(k => { if (ND[k].rwp) mem[k + ':rwp'] = (mem[k + ':rwp'] || 0) + nb; });
+    job.pk -= 1;
+    const next = fl ? (job.pk > 0 ? 'NEXT' : 'AFR') : 'RET';
+    const took = d.sinks.length ? 'Taken by ' + d.sinks.map(k => ND[k].label).join(' + ') + '.' : 'No port forwards this ID, so it is discarded.';
+    commit(mk({ state: fl ? 'FLUSH' : 'XFER', av: 1, ar: 1, afv: fl ? 1 : 0,
+      text: lead + 'ATVALID and ATREADY both high: beat transferred. ' + (d.trig ? 'ATID 0x7D marks a trace trigger. ' : 'ATID ' + hx + ', ' + nb + ' byte' + (nb > 1 ? 's' : '') + ' (' + lanes + '). ') + took + (fl ? ' ' + job.pk + ' beat' + (job.pk === 1 ? '' : 's') + ' still buffered.' : '') }),
+      { ph: next, wl: 0, job, stuck: 0, mem, buf: fl ? job.pk : s.buf });
+  }
+  toggleRun() {
+    if (this.state.running) { clearInterval(this.timer); this.setState({ running: false }); return; }
+    let started = false;
+    this.timer = setInterval(() => {
+      if ((started && this.state.ph === 'DONE') || this.state.stuck >= 4) { clearInterval(this.timer); this.setState({ running: false }); return; }
+      const dead = this.decode().dead;
+      this.step();
+      started = true;
+      if (dead) { clearInterval(this.timer); this.setState({ running: false }); }
+    }, this.props.clockMs || 520);
+    this.setState({ running: true });
+  }
+  reset() { clearInterval(this.timer); this.setState({ running: false, ph: 'IDLE', cyc: 0, wl: 0, job: null, stuck: 0, trace: [], mem: {}, buf: 3 }); }
+  setLevel(id) { clearInterval(this.timer); this.setState(this.initState(id)); }
+
+  /* ---------- layout ---------- */
+  get detail() { return true; }
+  pinR(sig, link, x, y) { return { sig, link, x: x, y: y - 1.5, w: 7, h: 3 }; }
+  pinL(sig, link, x, y) { return { sig, link, x: x - 7, y: y - 1.5, w: 7, h: 3 }; }
+  geom() {
+    const L = this.lvl, cols = L.cols, ND = this.ND, W = 1000, NW = 176, NH = 126, GAP = 18, topB = 24, botB = 48;
+    const rows = cols.reduce((m, c) => Math.max(m, c.length), 0);
+    const body = rows * (NH + GAP) - GAP, H = topB + body + botB, n = cols.length, P = {};
+    cols.forEach((col, ci) => {
+      const x = n === 1 ? 40 : Math.round(40 + ci * (W - 80 - NW) / (n - 1));
+      const tot = col.length * NH + (col.length - 1) * GAP, y0 = Math.round(topB + (body - tot) / 2);
+      col.forEach((id, ri) => { P[id] = { x, y: y0 + ri * (NH + GAP), w: NW, h: NH }; });
+    });
+    /* a funnel or replicator is drawn full height across the column it faces, so each
+       of its links to that column is a straight, level wire */
+    Object.keys(P).forEach(id => {
+      const role = ND[id].role;
+      if (!role) return;
+      const span = L.links.filter(l => role === 'fanin' ? l[1] === id : l[0] === id).map(l => role === 'fanin' ? l[0] : l[1]);
+      const top = Math.min.apply(null, span.map(i => P[i].y)), bot = Math.max.apply(null, span.map(i => P[i].y + P[i].h));
+      if (bot - top > NH) { P[id].y = top; P[id].h = bot - top; }
+      P[id].span = span;
+    });
+    return { pos: P, W, H, NW, NH, det: true };
+  }
+  /* One wire per signal per link. Each path is authored in the direction the signal travels,
+     so the dash animation always runs forward: ATVALID, ATID, ATBYTES and ATDATA leave the
+     transmitter, ATREADY leaves the receiver, and on the levels that have them AFVALID and
+     SYNCREQ run back while AFREADY runs forward. */
+  routes() {
+    const g = this.geom(), P = g.pos, L = this.lvl, NH = g.NH, ROW = 14;
+    const SIG = [['ATVALID', 'f'], ['ATID', 'f'], ['ATBYTES', 'f'], ['ATDATA', 'f'], ['ATREADY', 'b']];
+    if (L.flush) SIG.push(['AFVALID', 'b'], ['AFREADY', 'f']);
+    if (L.sync) SIG.push(['SYNCREQ', 'b']);
+    const FULL = { ATID: 'ATID[6:0]', ATBYTES: 'ATBYTES[1:0]', ATDATA: 'ATDATA[31:0]' };
+    const wires = [], labels = [], ports = [];
+    const dog = (x1, y1, x2, y2) => y1 === y2 ? 'M ' + x1 + ' ' + y1 + ' H ' + x2
+      : 'M ' + x1 + ' ' + y1 + ' H ' + Math.round((x1 + x2) / 2) + ' V ' + y2 + ' H ' + x2;
+    const inSpan = (N, o) => N.span && N.span.indexOf(o) >= 0;
+    const mid = N => N.h > NH ? N.y + N.h / 2 - NH / 2 : N.y;
+    L.links.forEach(lk => {
+      const a = lk[0], b = lk[1], A = P[a], B = P[b], ax = A.x + A.w, gw = B.x - ax, link = a + '>' + b;
+      SIG.forEach((sg, k) => {
+        let ya, yb;
+        if (inSpan(A, b)) { yb = B.y + 14 + k * ROW; ya = yb; }
+        else if (inSpan(B, a)) { ya = A.y + 14 + k * ROW; yb = ya; }
+        else { ya = Math.round(mid(A) + 14 + k * ROW); yb = Math.round(mid(B) + 14 + k * ROW); }
+        const nm = gw >= 150 ? (FULL[sg[0]] || sg[0]) : sg[0];
+        if (sg[1] === 'f') {
+          wires.push({ sig: sg[0], link, d: dog(ax, ya, B.x, yb) });
+          ports.push(this.pinR(sg[0], link, ax, ya), this.pinL(sg[0], link, B.x, yb));
+        } else {
+          wires.push({ sig: sg[0], link, d: dog(B.x, yb, ax, ya) });
+          ports.push(this.pinL(sg[0], link, B.x, yb), this.pinR(sg[0], link, ax, ya));
+        }
+        labels.push({ sig: sg[0], link, label: nm, x: ax + 8, y: ya - 7 });
+      });
+    });
+    return { wires, labels, ports, dots: [] };
+  }
+
+  /* ---------- render ---------- */
+  renderVals() {
+    const s = this.state, ND = this.ND, L = this.lvl, d = this.decode(), g = this.geom();
+    const cur = s.trace.length ? s.trace[s.trace.length - 1] : null;
+    const active = !!cur && !!(cur.av || cur.afv || cur.sreq);
+    const waiting = !!cur && cur.av === 1 && cur.ar === 0;
+    const C = { blue: 'oklch(0.74 0.14 245)', green: 'oklch(0.80 0.15 155)', red: 'oklch(0.72 0.17 25)', amber: 'oklch(0.85 0.15 90)', purple: 'oklch(0.72 0.15 300)', idle: 'oklch(0.32 0.011 258)' };
+    const flowColor = waiting ? C.amber : cur && cur.ar ? C.green : cur && (cur.afv || cur.sreq) ? C.blue : C.purple;
+    const all = d.chain.concat(d.sinks);
+    const inChain = id => all.indexOf(id) >= 0;
+    const ids = this.ids, has = i => ids.indexOf(i) >= 0;
+    const srcs = ids.filter(i => ND[i].src), v11 = L.rev === 'ATBv1.1';
+
+    /* links the current beat actually travels */
+    const act = {};
+    const seq = d.chain;
+    for (let i = 0; i < seq.length - 1; i++) act[seq[i] + '>' + seq[i + 1]] = true;
+    d.sinks.forEach(k => { act[seq[seq.length - 1] + '>' + k] = true; });
+
+    const RT = this.routes();
+    /* A wire animates only while its own signal is driven, on the links the beat travels. */
+    const on = !!cur;
+    const drv = { ATVALID: on && !!cur.av, ATID: on && !!cur.av, ATBYTES: on && !!cur.av, ATDATA: on && !!cur.av,
+      ATREADY: on && !!cur.av, AFVALID: on && !!cur.afv, AFREADY: on && !!cur.afr, SYNCREQ: on && !!cur.sreq };
+    const liveOf = w => !!act[w.link] && !!drv[w.sig];
+    const colOf = sig => sig === 'ATREADY' ? (cur && cur.ar ? C.green : C.amber)
+      : (sig === 'AFVALID' || sig === 'AFREADY' || sig === 'SYNCREQ') ? C.blue : C.purple;
+    const edges = RT.wires.map(w => {
+      const lv = liveOf(w), hold = lv && w.sig === 'ATREADY' && !(cur && cur.ar);
+      return { d: w.d, stroke: lv ? colOf(w.sig) : C.idle, w: lv ? 2 : 1, dash: lv && !hold ? '7 7' : '0',
+        anim: lv ? (hold ? 'hold 1s ease-in-out infinite' : 'flowF .55s linear infinite') : 'none' };
+    });
+    const edgeLabels = RT.labels.map(t => ({ label: t.label, x: t.x, y: t.y, fg: liveOf(t) ? colOf(t.sig) : 'oklch(0.48 0.01 258)' }));
+    const pins = RT.ports.map(p => ({ x: p.x, y: p.y, w: p.w, h: p.h, fill: liveOf(p) ? colOf(p.sig) : 'oklch(0.42 0.011 258)' }));
+    const nodes = ids.map(id => {
+      const n = ND[id], p = g.pos[id], sel = s.sel === id, hot = active && inChain(id), tgt = d.sinks.indexOf(id) >= 0 || d.src === id;
+      const st = hot ? flowColor : d.src === id ? 'color-mix(in oklch, ' + C.purple + ' 40%, oklch(0.26 0.011 258))' : sel ? 'oklch(0.36 0.011 258)' : 'oklch(0.26 0.011 258)';
+      return { label: n.label, sub: n.sub, x: p.x, y: p.y, h: p.h,
+        range: n.base !== undefined ? 'APB ' + this.hex(n.base) + ' +4K' : n.range,
+        stroke: st, glow: hot ? '0 0 0 1px color-mix(in oklch, ' + flowColor + ' 34%, transparent), 0 0 24px color-mix(in oklch, ' + flowColor + ' 20%, transparent)' : 'none',
+        fg: hot ? flowColor : tgt ? 'oklch(0.93 0.005 258)' : 'oklch(0.82 0.005 258)', rangeFg: tgt ? 'oklch(0.62 0.01 258)' : 'oklch(0.48 0.01 258)',
+        pick: () => this.setState(n.src ? { sel: id, src: id, id: this.hex(n.defId, 2) } : { sel: id }) };
+    });
+    const lastN = d.sinks.length ? d.sinks[d.sinks.length - 1] : d.chain[d.chain.length - 1];
+    const pp = g.pos[lastN];
+    const packetOn = active && !!cur && (cur.av || cur.sreq || cur.afv);
+    const packetText = !cur ? '' : cur.av ? (d.trig ? 'TRIGGER ' + this.hex(cur.id, 2) : 'ID ' + this.hex(cur.id, 2) + ' · ' + this.laneText(cur.data, cur.nb)) : cur.sreq ? 'SYNCREQ' : 'AFVALID';
+
+    /* selected block: config knobs and registers */
+    const c = s.cfg;
+    const selId = s.sel || ['funnel', 'rep'].find(has) || d.sinks[0] || d.chain[d.chain.length - 1];
+    const selN = ND[selId] || ND.etm;
+    const tone = t => t === 'on' ? { stroke: 'color-mix(in oklch, oklch(0.80 0.15 155) 34%, transparent)', bg: 'color-mix(in oklch, oklch(0.80 0.15 155) 12%, oklch(0.19 0.012 258))', fg: C.green }
+      : t === 'warn' ? { stroke: 'color-mix(in oklch, oklch(0.85 0.15 90) 34%, transparent)', bg: 'color-mix(in oklch, oklch(0.85 0.15 90) 14%, oklch(0.19 0.012 258))', fg: C.amber }
+      : { stroke: 'oklch(0.26 0.011 258)', bg: 'oklch(0.165 0.012 258)', fg: 'oklch(0.72 0.008 258)' };
+    const knob = (label, sub, t, fn) => Object.assign({ label, sub, toggle: fn }, tone(t));
+    const setCfg = p => this.setState({ cfg: Object.assign({}, c, p) });
+    let knobs = [], knobTitle = '';
+    if (selId === 'funnel') {
+      knobTitle = 'CONFIGURATION · click to change';
+      srcs.forEach((sid, i) => knobs.push(knob('ENS[' + i + '] = ' + (c.ens[i] ? 1 : 0), 'port ' + i + ' · ' + ND[sid].label, c.ens[i] ? 'on' : 'warn',
+        () => setCfg({ ens: c.ens.map((v, j) => j === i ? (v ? 0 : 1) : v) }))));
+      knobs.push(knob('HT = ' + c.hold, 'holds ' + (c.hold + 1) + ' transaction' + (c.hold ? 's' : ''), 'off', () => setCfg({ hold: (c.hold + 1) % 4 })));
+      srcs.forEach((sid, i) => knobs.push(knob('PRIPORT[' + i + '] = ' + c.pri[i], ND[sid].label + ' priority', 'off',
+        () => setCfg({ pri: c.pri.map((v, j) => j === i ? (v + 1) % 4 : v) }))));
+    } else if (selId === 'rep') {
+      knobTitle = 'CONFIGURATION · click to change';
+      const grp = (this.parseHex(s.id) >> 4) & 7, outs = L.cols[L.cols.length - 1];
+      outs.forEach((o, i) => { const f = (c.filt[i] >> grp) & 1;
+        knobs.push(knob('IDFILTER' + i + '[' + grp + '] = ' + f, 'IDs ' + this.hex(grp << 4, 2) + '–' + this.hex((grp << 4) + 15, 2) + (f ? ' filtered' : ' passed') + ' → ' + ND[o].label, f ? 'warn' : 'on',
+          () => setCfg({ filt: c.filt.map((v, j) => j === i ? v ^ (1 << grp) : v) }))); });
+    }
+    const regs = this.regsOf(selId).map(r => ({ addr: this.hex((selN.base || 0) + r[0]), name: r[1], val: this.hex(r[2]),
+      valFg: r[3] && (r[2] !== 0 && r[2] !== 0x80100000) ? C.green : 'oklch(0.58 0.01 258)',
+      bg: 'oklch(0.165 0.012 258)', stroke: 'oklch(0.24 0.011 258)' }));
+
+    /* waveform */
+    const nCy = this.props.waveCycles || 12;
+    const tr = s.trace.slice(-nCy);
+    const BG = (col) => 'color-mix(in oklch, ' + col + ' 13%, oklch(0.19 0.012 258))';
+    const bit = (name, fn, col) => ({ name, fg: 'oklch(0.58 0.01 258)', cells: tr.map((r, i) => {
+      const v = fn(r) ? 1 : 0, pv = i > 0 ? (fn(tr[i - 1]) ? 1 : 0) : 0;
+      return { isBit: true, isClk: false, isBus: false, top: v ? 2 : 22, col, edge: v !== pv };
+    }) });
+    const clip = (S, E, inset) => {
+      const W = 64, T = inset ? 1.4 : 0, B = inset ? 17.6 : 19, sx = inset ? 6.4 : 5, tip = inset ? 1.6 : 0;
+      const p = [];
+      p.push(S ? sx + 'px ' + T + 'px' : '0px ' + T + 'px');
+      if (E) p.push((W - sx) + 'px ' + T + 'px', (W - tip) + 'px 9.5px', (W - sx) + 'px ' + B + 'px');
+      else p.push(W + 'px ' + T + 'px', W + 'px ' + B + 'px');
+      if (S) p.push(sx + 'px ' + B + 'px', tip + 'px 9.5px');
+      else p.push('0px ' + B + 'px');
+      return 'polygon(' + p.join(',') + ')';
+    };
+    const bus = (name, fn, col, bg) => {
+      const vals = tr.map(r => { const v = fn(r); return v === null || v === undefined ? null : String(v); });
+      return { name, fg: 'oklch(0.58 0.01 258)', cells: vals.map((v, i) => {
+        if (v === null) return { isBus: false, isBit: false, isClk: false, isX: true, col };
+        const S = i === 0 || vals[i - 1] !== v, E = i === vals.length - 1 || vals[i + 1] !== v;
+        return { isBus: true, isBit: false, isClk: false, isX: false, text: S ? v : '',
+          clipOuter: clip(S, E, false), clipInner: clip(S, E, true), col, bg, fg: col };
+      }) };
+    };
+    const waveRows = [
+      { name: 'ATCLK', fg: 'oklch(0.52 0.01 258)', cells: tr.map(() => ({ isClk: true, isBit: false, isBus: false })) },
+      bit('ATVALID', r => r.av, C.purple),
+      bit('ATREADY', r => r.ar, C.green),
+      bus('ATID[6:0]', r => r.av ? this.hex(r.id, 2).slice(2) : null, C.purple, BG(C.purple)),
+      bus('ATBYTES[1:0]', r => r.av ? (r.nb - 1).toString(16).toUpperCase() : null, C.purple, BG(C.purple)),
+      bus('ATDATA[31:0]', r => r.av ? this.laneMask(r.data, r.nb) : null, C.purple, BG(C.purple))
+    ];
+    if (L.flush) { waveRows.push(bit('AFVALID', r => r.afv, C.blue)); waveRows.push(bit('AFREADY', r => r.afr, C.blue)); }
+    if (L.sync) waveRows.push(bit('SYNCREQ', r => r.sreq, C.blue));
+
+    const refs = {
+      sig: { title: 'The ATB signal set', prose: 'ATB is a one-way trace stream with a handshake. There is no address, no read channel and no response: data goes from a transmitter to a receiver, tagged with the ID of whoever produced it. This is the whole interface, and which optional wires exist depends on the version.',
+        rows: [['ATCLK / ATRESETn', 'ATBv1.0', 'Clock and active-low reset. ATCLKEN is an optional clock enable, so a link can run at a divided rate on a shared clock. A source may drive ATVALID only after ATRESETn has been high at a rising ATCLK edge.'],
+          ['ATVALID', 'ATBv1.0', 'Transmitter-driven. High when ATDATA, ATBYTES and ATID are valid. Once high with ATREADY low it must stay high, with everything held, until the beat is accepted.'],
+          ['ATREADY', 'ATBv1.0', 'Receiver-driven. A beat transfers only on a clock edge where both ATVALID and ATREADY are high. ATREADY is ignored while ATVALID is low.'],
+          ['ATID[6:0]', 'ATBv1.0', 'Source tag. 0x01 to 0x6F carry trace; 0x7D is a trigger from ATBv1.1; 0x00, 0x70 to 0x7C, 0x7E and 0x7F are reserved. Funnels pass it through, replicators filter on it.'],
+          ['ATDATA[n:0]', 'ATBv1.0', 'Trace payload. The width is a power of two of at least 8 bits; this page uses 32. Byte 0 is the lowest lane.'],
+          ['ATBYTES[m:0]', 'ATBv1.0', 'Number of valid bytes on ATDATA, minus one, where m = log2(width in bits) − 4. Absent on an 8-bit interface, where every beat is one byte.'],
+          ['AFVALID / AFREADY', 'ATBv1.0', 'Flush. The receiver raises AFVALID and holds it until the transmitter answers with AFREADY, which comes one cycle after the last buffered beat has been sent. A started flush cannot be cancelled.'],
+          ['SYNCREQ', 'ATBv1.1', 'Receiver pulses it high for one cycle to ask sources for synchronisation information. Optional. A source tries to answer once per request but may delay or ignore one that arrives too soon.'],
+          ['ATWAKEUP', 'ATB-C', 'Optional wake-up signalling, added with the AMBA 5 issue, so an idle trace domain can have its clock started ahead of a transfer. Not modelled on this page.']] },
+      map: { title: 'Trace ID map', prose: 'ATB has no addresses, so the ID is the only thing that identifies a stream once several have been merged. Seven bits give 128 values, but most of the top of the range is spoken for. Replicator filters work in blocks of sixteen, one bit per block.',
+        rows: [['0x00', 'reserved', 'Never driven as a trace ID.'],
+          ['0x01 to 0x6F', 'trace', 'Available to sources. Assign each source a unique value; the sink and the decoder use it to separate the merged stream.'],
+          ['0x10', 'ETM_0', 'Default ID for ETM_0 on this page. Falls in IDFILTER block 1 (0x10 to 0x1F).'],
+          ['0x20', 'STM_0', 'Default ID for STM_0. Block 2 (0x20 to 0x2F).'],
+          ['0x30', 'ELA_0', 'Default ID for ELA_0. Block 3 (0x30 to 0x3F).'],
+          ['0x70 to 0x7C', 'reserved', 'Not usable as trace IDs.'],
+          ['0x7D', 'trigger', 'From ATBv1.1: a beat with this ID signals a trace trigger instead of carrying trace.'],
+          ['0x7E, 0x7F', 'reserved', 'Not usable as trace IDs.']] },
+      rules: { title: 'Rules & mapping', prose: 'What decides where an ATB beat goes, and which CoreSight component does each job.',
+        rows: [['Topology, not decode', 'links', 'Nothing on ATB decodes an address. Where a beat goes is fixed by how the links are wired and, at replicators, by ID filters. A transmitter and a receiver are always one to one.'],
+          ['Valid and ready', 'protocol', 'The only flow control. Offered data cannot be withdrawn, so elasticity belongs in the source FIFO and the sink buffer rather than in the bus.'],
+          ['ATB funnel', 'CoreSight', 'Merges inputs. CTRLREG holds a per-port enable and the minimum hold time; PRIORITYCTRLREG a 3-bit priority per port. A disabled port is out of arbitration altogether.'],
+          ['ATB replicator', 'CoreSight', 'One input to two outputs. IDFILTER0 and IDFILTER1 each select blocks of sixteen IDs to discard on that output. The input is ready only when all interested outputs are.'],
+          ['ATB bridges', 'CoreSight', 'An asynchronous bridge joins two ATCLK domains with synchronisers; a synchronous bridge registers the signals for equal clocks. Upsizers and downsizers change ATDATA width and recompute ATBYTES.'],
+          ['Trace sinks', 'CoreSight', 'TMC as a buffer (ETF) or a router to system memory (ETR), and TPIU for off-chip. Sinks are the usual source of ATREADY back-pressure and of AFVALID flushes.'],
+          ['Trace sources', 'CoreSight', 'ETM for processors, STM for software and hardware events, ELA for captured internal signals. Each is given its own ATID and carries a FIFO to ride out stalls.']] }
+    };
+    const R = refs[s.view] || refs.sig;
+
+    /* transfer controls */
+    const modeList = [['trace', 'TRACE']].concat(L.flush ? [['flush', 'FLUSH']] : []).concat(L.sync ? [['sync', 'SYNCREQ']] : []);
+    const opts = [];
+    if (L.contend && has('funnel')) opts.push({ bit: 'CONTEND', label: s.contend ? 'others also valid' : 'this source alone', on: s.contend, toggle: () => this.setState({ contend: !s.contend }) });
+    if (L.flush) opts.push({ bit: 'SOURCE FIFO', label: s.buf + ' beat' + (s.buf === 1 ? '' : 's') + ' buffered', on: s.buf > 0, toggle: () => this.setState({ buf: (s.buf + 1) % 5 }) });
+    const phaseLabel = cur ? cur.state : 'IDLE';
+    const idV = this.parseHex(s.id);
+
+    return {
+      levelId: L.id, levelName: L.name, levelTitle: L.title, levelProse: L.prose, levelNote: L.note, rev: this.rev,
+      isNetwork: s.view === 'net', isRef: s.view !== 'net',
+      refTitle: R.title, refProse: R.prose,
+      refRows: R.rows.map(r => ({ a: r[0], b: r[1], c: r[2], aFg: s.view === 'map' ? C.purple : 'oklch(0.82 0.005 258)' })),
+      levels: this.LEVELS.map(l => ({ id: l.id, name: l.name,
+        stroke: l.id === s.level ? 'color-mix(in oklch, oklch(0.80 0.15 155) 34%, transparent)' : 'oklch(0.26 0.011 258)', bg: l.id === s.level ? 'color-mix(in oklch, oklch(0.80 0.15 155) 12%, oklch(0.19 0.012 258))' : 'oklch(0.155 0.012 258)',
+        idFg: l.id === s.level ? C.green : 'oklch(0.58 0.01 258)', fg: l.id === s.level ? 'oklch(0.93 0.005 258)' : 'oklch(0.58 0.01 258)',
+        pick: () => this.setLevel(l.id) })),
+      views: this.VIEWS.map(v => ({ label: v[1], dot: v[0] === s.view ? v[2] : 'oklch(0.40 0.01 258)',
+        bg: v[0] === s.view ? 'oklch(0.205 0.012 258)' : 'transparent', bar: v[0] === s.view ? v[2] : 'transparent',
+        fg: v[0] === s.view ? 'oklch(0.93 0.005 258)' : 'oklch(0.58 0.01 258)', pick: () => this.setState({ view: v[0] }) })),
+      crumbs: all.map((id, i) => ({ label: ND[id].label, arrow: i < all.length - 1 ? (d.sinks.indexOf(id) >= 0 ? '+' : '→') : '',
+        stroke: active && i === all.length - 1 ? 'color-mix(in oklch, ' + flowColor + ' 48%, transparent)' : 'oklch(0.26 0.011 258)',
+        bg: active && i === all.length - 1 ? 'oklch(0.205 0.012 258)' : 'oklch(0.155 0.012 258)',
+        fg: active && i === all.length - 1 ? flowColor : 'oklch(0.62 0.01 258)' })),
+      decodeSummary: d.dead ? 'no ATVALID driven' : ND[d.src].label + ' · ID ' + this.hex(idV, 2) + ' · ' + s.bytes + (s.bytes > 1 ? ' bytes' : ' byte'),
+      nodes, edges, edgeLabels, pins, dots: [], detail: g.det, canvasH: g.H,
+      detailText: 'Every ATB signal is its own wire. ATVALID, ATID, ATBYTES and ATDATA run from transmitter to receiver and ATREADY runs back on a wire of its own, so a stalled receiver is visible as ATREADY going quiet while ATVALID keeps flowing.' + (L.flush ? ' AFVALID runs from receiver to transmitter and AFREADY answers it.' : '') + (L.sync ? ' SYNCREQ runs the same way as AFVALID.' : '') + ' Nothing is shared or multiplexed: each link is point to point, and the ATID is the only thing that travels end to end with the data. A wire animates only while that signal is really driven, in the direction it travels.',
+      packet: packetOn ? packetText : null,
+      packetX: pp ? pp.x + 4 : 0, packetY: pp ? pp.y + pp.h + 8 : 0,
+      packetBg: 'oklch(0.17 0.012 258)', packetStroke: 'color-mix(in oklch, ' + flowColor + ' 45%, transparent)', packetFg: flowColor,
+      idText: s.id, dataText: s.data, dataFg: C.purple,
+      idHint: ND[d.src].label + ' · legal 0x01–0x6F' + (v11 ? ', 0x7D trigger' : ''),
+      bytesHint: 'valid bytes · ATBYTES = ' + (s.bytes - 1),
+      onId: e => this.setState({ id: e.target.value }),
+      onData: e => this.setState({ data: e.target.value }),
+      bytesOpts: [1, 2, 3, 4].map(n => ({ label: n + (n === 1 ? ' byte' : ' bytes'),
+        stroke: s.bytes === n ? 'color-mix(in oklch, oklch(0.74 0.14 245) 34%, transparent)' : 'oklch(0.26 0.011 258)', bg: s.bytes === n ? 'color-mix(in oklch, oklch(0.74 0.14 245) 12%, oklch(0.19 0.012 258))' : 'oklch(0.165 0.012 258)',
+        fg: s.bytes === n ? 'oklch(0.80 0.12 245)' : 'oklch(0.58 0.01 258)', pick: () => this.setState({ bytes: n }) })),
+      showModes: modeList.length > 1,
+      modeOpts: modeList.map(m => ({ label: m[1],
+        stroke: s.mode === m[0] ? 'color-mix(in oklch, oklch(0.74 0.14 245) 34%, transparent)' : 'oklch(0.26 0.011 258)', bg: s.mode === m[0] ? 'color-mix(in oklch, oklch(0.74 0.14 245) 12%, oklch(0.19 0.012 258))' : 'oklch(0.165 0.012 258)',
+        fg: s.mode === m[0] ? 'oklch(0.80 0.12 245)' : 'oklch(0.58 0.01 258)', pick: () => this.setState({ mode: m[0] }) })),
+      hasOpts: opts.length > 0,
+      opts: opts.map(o => ({ bit: o.bit, label: o.label,
+        stroke: o.on ? 'color-mix(in oklch, oklch(0.85 0.15 90) 34%, transparent)' : 'oklch(0.26 0.011 258)', bg: o.on ? 'color-mix(in oklch, oklch(0.85 0.15 90) 14%, oklch(0.19 0.012 258))' : 'oklch(0.165 0.012 258)',
+        fg: o.on ? C.amber : 'oklch(0.58 0.01 258)', toggle: o.toggle })),
+      decodeText: d.why, decodeFg: d.dead ? C.red : d.stuck ? C.amber : 'oklch(0.66 0.008 258)',
+      selLabel: selN.label, selSub: selN.sub, selNote: selN.note, hasRegs: regs.length > 0, regs,
+      hasKnobs: knobs.length > 0, knobs, knobTitle,
+      showWave: this.props.showWaveform !== false,
+      cycleHeads: tr.map(r => ({ label: 'T' + r.cyc, fg: 'oklch(0.52 0.01 258)' })), waveRows,
+      trace: s.trace.slice().reverse().slice(0, 8).map(r => ({ cyc: r.cyc, state: r.state, text: r.text,
+        stFg: r.bad ? C.red : r.stall ? C.amber : (r.state === 'XFER' || (r.state === 'FLUSH' && r.ar)) ? C.green : (r.state === 'SYNCREQ' || r.state === 'FLUSH' || r.state === 'AFREADY') ? C.blue : 'oklch(0.58 0.01 258)' })),
+      cycle: s.cyc, phase: phaseLabel, step: () => this.step(), reset: () => this.reset(), toggleRun: () => this.toggleRun(),
+      runLabel: s.running ? 'PAUSE' : 'RUN TRANSFER',
+      runStroke: s.running ? 'color-mix(in oklch, oklch(0.85 0.15 90) 34%, transparent)' : 'oklch(0.26 0.011 258)', runBg: s.running ? 'color-mix(in oklch, oklch(0.85 0.15 90) 14%, oklch(0.19 0.012 258))' : 'oklch(0.165 0.012 258)', runFg: s.running ? C.amber : 'oklch(0.58 0.01 258)'
+    };
+  }
+}
+</script>
+</body>
+</html>
